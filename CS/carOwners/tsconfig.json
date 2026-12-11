@@ -12,7 +12,6 @@
     "declaration": false,
     "experimentalDecorators": true,
     "moduleResolution": "node",
-    "ignoreDeprecations": "6.0",
     "importHelpers": true,
     "target": "es2017",
     "module": "es2020",
