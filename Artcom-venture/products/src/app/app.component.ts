@@ -12,7 +12,7 @@ export class AppComponent implements OnInit, OnDestroy {
   title = 'products';
 
   products: Product[] = [];
-  entriesCurrentProduct: any;
+  entriesCurrentProduct: [string, unknown][] = [];
 
   hidden: boolean = true;
 
@@ -24,7 +24,6 @@ export class AppComponent implements OnInit, OnDestroy {
   tableInnerHeightWithButton = this.windowInnerHeight - 220 + 'px';
 
   displayedColumnsSideLeft: string[] = ['position', 'name'];
-  displayedColumnsSideRight: string[] = ['property', 'value'];
 
   constructor(private productsService: ProductsService) {}
 
@@ -44,52 +43,48 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private returnToStartState(): void {
-    const trNodes: any = document.getElementsByTagName('tr');
+    const trNodes = document.getElementsByTagName('tr');
 
-    for (let tr of trNodes) {
+    for (const tr of Array.from(trNodes)) {
       tr.classList.remove('row-is-clicked');
     }
   }
 
   setKeyValueObject(object: Product): void {
-    const filterProducts = Object.entries(object)
-      .filter((key) => key[0] !== 'ProductId')
-      .filter((key) => key[0] !== 'ProductDescription');
-    filterProducts.forEach((item) => {
-      if (item[1] === null) item[1] = "it's unknown";
-    });
-    this.entriesCurrentProduct = filterProducts;
+    this.entriesCurrentProduct = Object.entries(object)
+      .filter(([key]) => key !== 'ProductId' && key !== 'ProductDescription')
+      .map(([key, value]) => [key, value ?? "it's unknown"]);
   }
 
-  clickOnRows(event: Event): void {
+  private onDocumentClick = (event: MouseEvent): void => {
+    const target = event.target as HTMLElement | null;
+
+    if (!target?.closest('tr[mat-row], mat-card')) {
+      this.returnToStartState();
+    }
+  };
+
+  clickOnRows(event: Event, row: Product): void {
     this.returnToStartState();
 
-    let tableRow: any = event.currentTarget;
-    tableRow.classList.add('row-is-clicked');
+    const tableRow = event.currentTarget as HTMLElement | null;
+    tableRow?.classList.add('row-is-clicked');
 
-    const lastNameOnClick = tableRow.lastElementChild.textContent.trim();
-    const currentProduct: any = this.products.find(
-      (item) => item.ProductDescription === lastNameOnClick,
-    );
-    this.setKeyValueObject(currentProduct);
-
+    this.setKeyValueObject(row);
     this.hidden = false;
 
-    document.addEventListener('click', (event): void => {
-      const currentTarget: any = event.target;
-      const tagOnClick = currentTarget.tagName.toLowerCase();
-
-      if (tagOnClick !== 'td') {
-        this.returnToStartState();
-      }
-    });
+    document.removeEventListener('click', this.onDocumentClick);
+    document.addEventListener('click', this.onDocumentClick);
   }
 
   close(): void {
     this.hidden = true;
+    this.returnToStartState();
+    document.removeEventListener('click', this.onDocumentClick);
   }
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
+    document.removeEventListener('click', this.onDocumentClick);
   }
 }

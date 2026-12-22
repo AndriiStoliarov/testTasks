@@ -29,7 +29,7 @@
         </ng-container>
         <tr
           mat-row
-          (click)="clickOnRows($event)"
+          (click)="clickOnRows($event, row)"
           *matRowDef="let row; columns: displayedColumnsSideLeft"
         ></tr>
       </table>
