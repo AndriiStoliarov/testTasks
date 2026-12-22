@@ -40,10 +40,6 @@
   font-weight: bold;
 }
 
-.hidden {
-  opacity: 0;
-}
-
 .width-cell {
   width: 50%;
 }
