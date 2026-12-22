@@ -24,6 +24,7 @@ export class AppComponent implements OnInit, OnDestroy {
   tableInnerHeightWithButton = this.windowInnerHeight - 220 + 'px';
 
   displayedColumnsSideLeft: string[] = ['position', 'name'];
+  displayedColumnsSideRight: string[] = ['property', 'value'];
 
   constructor(private productsService: ProductsService) {}
 
